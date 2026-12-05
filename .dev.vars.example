@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for local testing with "npm run dev". Never upload .dev.vars.
+RAZORPAY_KEY_SECRET=your_test_key_secret
+RAZORPAY_WEBHOOK_SECRET=any-long-random-text
+ADMIN_TOKEN=another-long-random-text-16plus
