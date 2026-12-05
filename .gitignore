@@ -1,3 +1,7 @@
+# Cloudflare Wrangler: local secrets and cache
+.dev.vars
+.wrangler/
+
 # Logs
 logs
 *.log
