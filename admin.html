@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Ready licences (seller admin)</title>
+<style>
+:root{--ink:#1B1947;--mute:#59607E;--rule:#D3D8E2;--indigo:#2B276B;--teal:#0A9C9C;--paper:#F2F4F8;--stop:#C7324A;--go:#1B8A4B}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+main{max-width:980px;margin:0 auto;padding:2rem 1rem 4rem}h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem;margin:0 0 .6rem}
+.card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:1.1rem;margin-top:1rem}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:.6rem}input,textarea{font:inherit;width:100%;padding:.55rem .65rem;border:1.5px solid var(--rule);border-radius:8px;margin-top:.2rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end}.row>label{flex:1;min-width:200px}
+button{font:inherit;font-weight:600;border:2px solid var(--indigo);background:#fff;color:var(--indigo);padding:.45rem .9rem;border-radius:999px;cursor:pointer}
+button.pri{background:var(--indigo);color:#fff}button.warn{border-color:var(--stop);color:var(--stop)}
+.mute{color:var(--mute)}.small{font-size:.85rem}#out{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--paper);border-radius:8px;padding:.8rem;max-height:420px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:.4rem;border-bottom:1px solid var(--rule)}.tag{font-size:.75rem;padding:.1rem .45rem;border-radius:999px;background:#E7E8F4}
+.tag.r{background:#FBE4E8;color:var(--stop)}.err{color:var(--stop)}
+</style></head><body><main>
+<h1>Career Ready licences</h1>
+<p class="mute">Seller only. Keep this file on your computer. It does nothing without your admin token, and the token is never saved.</p>
+
+<div class="card"><h2>Connect</h2><div class="row">
+<label>Your app address<input id="base" placeholder="https://career-ready.yourname.workers.dev"></label>
+<label>Admin token<input id="token" type="password" autocomplete="off"></label>
+<button class="pri" data-act="list">Show all licences</button></div></div>
+
+<div class="card"><h2>Find or change one licence</h2>
+<div class="row"><label>Buyer email<input id="email" type="email"></label><label>or payment ID / licence key<input id="code" placeholder="pay_… or CR-…"></label></div>
+<div class="row" style="margin-top:.2rem"><button data-act="lookup">Look up</button><button data-act="reset">Reset devices</button><button class="warn" data-act="revoke">Revoke</button><button data-act="reinstate">Reinstate</button></div>
+<p class="small mute">Reset devices when a buyer changed phones and hit the device limit. Revoke if a key is being shared or after a manual refund (refunds made in Razorpay revoke automatically when the webhook is set up).</p></div>
+
+<div class="card"><h2>Issue a licence by hand</h2>
+<p class="small mute" style="margin-top:0">For a college or coaching batch, a manual sale, or a free copy. The buyer restores Pro with this email and the key.</p>
+<div class="row"><label>Email<input id="iemail" type="email"></label><label>Note (optional)<input id="note" placeholder="XYZ College batch, paid by bank transfer"></label><button class="pri" data-act="issue">Issue licence</button></div></div>
+
+<div class="card"><h2>Result</h2><div id="table"></div><div id="out" class="mute">Nothing yet.</div></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+try { $('base').value = localStorage.getItem('cr-admin-base') || ''; } catch (e) {}
+async function run(action) {
+  const base = $('base').value.trim().replace(/\/+$/, ''), token = $('token').value.trim();
+  if (!/^https?:\/\//.test(base) || !token) { show({ error: 'Enter your app address (starting with https://) and your admin token.' }); return; }
+  try { localStorage.setItem('cr-admin-base', base); } catch (e) {}
+  const body = { action, email: action === 'issue' ? $('iemail').value : $('email').value, code: $('code').value, note: $('note').value };
+  let res, data;
+  try { res = await fetch(base + '/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) }); data = await res.json(); }
+  catch (e) { data = { error: 'Could not reach ' + base + '. Check the address and your internet connection.' }; }
+  show(data);
+}
+function show(d) {
+  $('table').innerHTML = '';
+  if (d.error) { $('out').className = 'err'; $('out').textContent = d.error; return; }
+  $('out').className = '';
+  if (d.licences) {
+    $('out').textContent = d.count + ' licence' + (d.count === 1 ? '' : 's');
+    $('table').innerHTML = '<table><tr><th>Email</th><th>Key</th><th>Created</th><th>Source</th><th>Devices</th><th></th></tr>' + d.licences.map(l => `<tr><td>${esc(l.email)}</td><td>${esc(l.key)}</td><td>${esc(String(l.created || '').slice(0, 10))}</td><td>${esc(l.source)}</td><td>${esc(l.devices)}</td><td>${l.revoked ? '<span class="tag r">revoked</span>' : '<span class="tag">active</span>'}</td></tr>`).join('') + '</table>';
+    return;
+  }
+  const l = d.licence;
+  $('out').textContent = (d.existing ? 'This email already had a licence:\n\n' : '') + (l ? `Email:    ${l.email}\nKey:      ${l.key}\nStatus:   ${l.revoked ? 'REVOKED' : 'active'}\nSource:   ${l.source}${l.paymentId ? '\nPayment:  ' + l.paymentId : ''}\nCreated:  ${l.created}\nDevices:  ${l.devices.length}${l.note ? '\nNote:     ' + l.note : ''}${l.source === 'admin' ? '\n\nSend the buyer: open the app, choose Unlock Pro, then Restore purchase with\nEmail: ' + l.email + '\nKey: ' + l.key : ''}` : JSON.stringify(d, null, 2));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if ((act === 'revoke') && !window.confirm('Revoke this licence? Pro stops working for the buyer within a day.')) return;
+  run(act);
+});
+</script></body></html>
