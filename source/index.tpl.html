@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="A six-stop route from confused graduate to first job offer: career match, 12-week roadmap, portfolio projects, resume lab, application tracker and interview gym.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="welcome" class="welcome hide"></div>
+<div id="shell" class="shell hide">
+  <aside class="rail" id="rail" aria-label="Main">
+    <a class="brand" href="#today"><span class="roundel"></span><span class="brandname">__BRAND__</span></a>
+    <div class="plain-nav" style="margin-bottom:.6rem"><button data-a="go" data-v="today" data-nav="today">Today</button></div>
+    <ul class="route" id="route"></ul>
+    <div class="plain-nav" style="margin-top:.8rem"><button data-a="go" data-v="coach" data-nav="coach">AI coach</button><button data-a="go" data-v="settings" data-nav="settings">Settings</button></div>
+    <div class="rail-foot" id="railfoot"></div>
+  </aside>
+  <div>
+    <header class="topbar"><button class="btn sm" data-a="menu" aria-label="Open menu">Menu</button><a class="brand" href="#today"><span class="roundel" style="width:22px;height:22px;border-width:5px"></span><span class="brandname">__BRAND__</span></a><span class="chip sig right" id="topxp"></span></header>
+    <main id="view"></main>
+  </div>
+  <nav class="tabbar" aria-label="Quick">
+    <button data-a="go" data-v="today" data-nav="today"><i></i>Today</button>
+    <button data-a="go" data-v="roadmap" data-nav="roadmap"><i></i>Roadmap</button>
+    <button data-a="go" data-v="resume" data-nav="resume"><i></i>Resume</button>
+    <button data-a="go" data-v="apply" data-nav="apply"><i></i>Apply</button>
+    <button data-a="go" data-v="interview" data-nav="interview"><i></i>Interview</button>
+  </nav>
+</div>
+<div id="modal" class="modal hide"></div>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<canvas id="confetti"></canvas>
+<div id="print-root"></div>
+<script>
+/*__CONFIG__*/
+/*__DATA__*/
+/*__APP__*/
+</script>
+</body>
+</html>
